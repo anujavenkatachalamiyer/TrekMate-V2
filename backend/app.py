@@ -1,0 +1,74 @@
+import os
+from dotenv import load_dotenv
+from flask import Flask
+from flask_security import (
+    Security,
+    SQLAlchemyUserDatastore,
+    hash_password,
+)
+
+from models import db, User, Role
+
+load_dotenv()
+
+BASE_DIR = os.path.abspath(os.path.dirname(__file__))
+ADMIN_EMAIL = "admin@trekmate.com"
+ADMIN_PASSWORD = "admin123"
+
+
+# 1. Create the Flask app and load configuration
+app = Flask(__name__)
+app.config["SECRET_KEY"] = os.getenv("SECRET_KEY")
+app.config["SECURITY_PASSWORD_SALT"] = os.getenv("SECURITY_PASSWORD_SALT")
+app.config["SQLALCHEMY_DATABASE_URI"] = "sqlite:///" + os.path.join(BASE_DIR, "trekmate.db")
+
+# 2. Initialise SQLAlchemy
+db.init_app(app)
+
+# 3. Initialise Flask-Security
+datastore = SQLAlchemyUserDatastore(db, User, Role)
+security = Security(app, datastore)
+
+
+# 4. Create tables, roles, and the initial admin
+def initialise_database():
+    with app.app_context():
+        db.create_all()
+
+        # Create each role only if it does not exist
+        for role_name in ("admin", "staff", "user"):
+            if datastore.find_role(role_name) is None:
+                datastore.create_role(name=role_name)
+
+        admin_role = datastore.find_role("admin")
+
+        # Create the admin only if this email does not exist
+        admin = datastore.find_user(
+            email=ADMIN_EMAIL
+        )
+
+        if admin is None:
+            admin = datastore.create_user(
+                username="admin",
+                email=ADMIN_EMAIL,
+                password=hash_password(
+                    ADMIN_PASSWORD
+                ),
+                first_name="Admin",
+                last_name="User",
+                active=True,
+                roles=[admin_role],
+            )
+
+        # Ensure the existing admin has the admin role
+        elif admin_role not in admin.roles:
+            datastore.add_role_to_user(admin, admin_role)
+
+        db.session.commit()
+
+
+initialise_database()
+
+
+if __name__ == "__main__":
+    app.run(debug=True)
