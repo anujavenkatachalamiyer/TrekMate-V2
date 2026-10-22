@@ -15,6 +15,9 @@ from resources.treks import (
     TrekDetailResource,
 )
 
+from resources.auth import RegisterResource, MeResource
+from resources.auth import AdminPingResource, StaffPingResource
+
 load_dotenv()
 
 BASE_DIR = os.path.abspath(os.path.dirname(__file__))
@@ -27,6 +30,7 @@ app = Flask(__name__)
 app.config["SECRET_KEY"] = os.getenv("SECRET_KEY")
 app.config["SECURITY_PASSWORD_SALT"] = os.getenv("SECURITY_PASSWORD_SALT")
 app.config["SQLALCHEMY_DATABASE_URI"] = "sqlite:///" + os.path.join(BASE_DIR, "trekmate.db")
+app.config["SECURITY_CSRF_IGNORE_UNAUTH_ENDPOINTS"] = True
 
 # 2. Initialise SQLAlchemy
 db.init_app(app)
@@ -34,6 +38,15 @@ db.init_app(app)
 # 3. Initialise Flask-Security
 datastore = SQLAlchemyUserDatastore(db, User, Role)
 security = Security(app, datastore)
+
+# Add API
+api = Api(app, prefix="/api")
+api.add_resource(TrekListResource, "/treks")
+api.add_resource(TrekDetailResource, "/treks/<int:trek_id>")
+api.add_resource(RegisterResource, "/register")
+api.add_resource(MeResource, "/me")
+api.add_resource(AdminPingResource, "/admin/ping")
+api.add_resource(StaffPingResource, "/staff/ping")
 
 
 # 4. Create tables, roles, and the initial admin
@@ -75,14 +88,6 @@ def initialise_database():
 
 initialise_database()
 
-# 5 . Add API
-
-api = Api(app, prefix="/api")
-
-
-
-api.add_resource(TrekListResource, "/treks")
-api.add_resource(TrekDetailResource, "/treks/<int:trek_id>")
 
 if __name__ == "__main__":
     app.run(debug=True)
