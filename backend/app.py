@@ -8,6 +8,12 @@ from flask_security import (
 )
 
 from models import db, User, Role
+from flask_restful import Api
+
+from resources.treks import (
+    TrekListResource,
+    TrekDetailResource,
+)
 
 load_dotenv()
 
@@ -69,6 +75,14 @@ def initialise_database():
 
 initialise_database()
 
+# 5 . Add API
+
+api = Api(app, prefix="/api")
+
+
+
+api.add_resource(TrekListResource, "/treks")
+api.add_resource(TrekDetailResource, "/treks/<int:trek_id>")
 
 if __name__ == "__main__":
     app.run(debug=True)
