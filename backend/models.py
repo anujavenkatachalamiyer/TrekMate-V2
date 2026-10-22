@@ -3,8 +3,7 @@ from datetime import datetime, timedelta
 
 from flask_security import UserMixin, RoleMixin
 from flask_sqlalchemy import SQLAlchemy
-from sqlalchemy import CheckConstraint
-
+from sqlalchemy import CheckConstraint, func
 db = SQLAlchemy()
 
 
@@ -262,6 +261,22 @@ class Slot(db.Model):
 
         return self.start_date + timedelta(days=self.trek.duration - 1)
 
+    # Calculated availability
+
+    @property
+    def available(self):
+        booked_participants = (
+            db.session.query(
+                func.coalesce(func.sum(Booking.participants), 0)
+            )
+            .filter(
+                Booking.slot_id == self.id,
+                Booking.status == "Booked",
+            )
+            .scalar()
+        )
+
+        return self.capacity - booked_participants
 
 class Booking(db.Model):
     __tablename__ = "bookings"
