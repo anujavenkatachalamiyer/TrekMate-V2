@@ -1,6 +1,6 @@
 import os
 from dotenv import load_dotenv
-from flask import Flask
+from flask import Flask, render_template
 from flask_security import (
     Security,
     SQLAlchemyUserDatastore,
@@ -15,18 +15,22 @@ from resources.treks import (
     TrekDetailResource,
 )
 
-from resources.auth import RegisterResource, MeResource
-from resources.auth import AdminPingResource, StaffPingResource
+from resources.auth import RegisterResource, MeResource, AdminPingResource, StaffPingResource
 
 load_dotenv()
 
 BASE_DIR = os.path.abspath(os.path.dirname(__file__))
+PROJECT_DIR = os.path.dirname(BASE_DIR)
 ADMIN_EMAIL = "admin@trekmate.com"
 ADMIN_PASSWORD = "admin123"
 
 
 # 1. Create the Flask app and load configuration
-app = Flask(__name__)
+app = Flask(__name__,
+            static_folder=os.path.join(PROJECT_DIR, "frontend", "static"),
+            template_folder=os.path.join(PROJECT_DIR, "frontend", "templates"),
+)
+
 app.config["SECRET_KEY"] = os.getenv("SECRET_KEY")
 app.config["SECURITY_PASSWORD_SALT"] = os.getenv("SECURITY_PASSWORD_SALT")
 app.config["SQLALCHEMY_DATABASE_URI"] = "sqlite:///" + os.path.join(BASE_DIR, "trekmate.db")
@@ -48,6 +52,10 @@ api.add_resource(MeResource, "/me")
 api.add_resource(AdminPingResource, "/admin/ping")
 api.add_resource(StaffPingResource, "/staff/ping")
 
+# route to index.html
+@app.route("/")
+def home():
+    return render_template("index.html")
 
 # 4. Create tables, roles, and the initial admin
 def initialise_database():
