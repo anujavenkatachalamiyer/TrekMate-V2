@@ -82,7 +82,7 @@ export default {
                                     <th>Duration</th>
                                     <th>Difficulty</th>
                                     <th>Status</th>
-                                    <th>Slots</th>
+                                    <th>Slots / Assigned Staff</th>
                                 </tr>
                             </thead>
 
@@ -99,7 +99,23 @@ export default {
                                             {{ trek.status }}
                                         </span>
                                     </td>
-                                    <td>{{ trek.slots.length }}</td>
+                                    <td>
+    <div v-if="trek.slots.length">
+        <div
+            v-for="slot in trek.slots"
+            :key="slot.id"
+            class="mb-2"
+        >
+            <strong>{{ slot.start_date }}</strong>
+            <br>
+            <small>
+                {{ slot.staff_name || "Unassigned" }}
+                ({{ slot.status }})
+            </small>
+        </div>
+    </div>
+    <span v-else class="text-muted">No slots</span>
+</td>
                                 </tr>
 
                                 <tr v-if="treks.length === 0">

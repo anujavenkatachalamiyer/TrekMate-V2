@@ -1,11 +1,25 @@
+
 import { apiRequest } from "../api.js";
 
 export default {
     data() {
         return {
             token: localStorage.getItem("token"),
-            userName: localStorage.getItem("userName")
+            userName: localStorage.getItem("userName"),
+            role: localStorage.getItem("role")
         };
+    },
+
+    computed: {
+        dashboardPath() {
+            const paths = {
+                admin: "/admin",
+                staff: "/staff",
+                user: "/dashboard"
+            };
+
+            return paths[this.role] || "/";
+        }
     },
 
     watch: {
@@ -18,6 +32,7 @@ export default {
         updateAuthState() {
             this.token = localStorage.getItem("token");
             this.userName = localStorage.getItem("userName");
+            this.role = localStorage.getItem("role");
         },
 
         async logout() {
@@ -51,9 +66,17 @@ export default {
                     </router-link>
 
                     <template v-if="token">
+                        <router-link
+                            class="nav-link"
+                            :to="dashboardPath"
+                        >
+                            Dashboard
+                        </router-link>
+
                         <span class="navbar-text text-white me-3">
                             Welcome, {{ userName }}
                         </span>
+
                         <button
                             class="btn btn-outline-light btn-sm"
                             @click="logout"
@@ -66,6 +89,7 @@ export default {
                         <router-link class="nav-link" to="/login">
                             Login
                         </router-link>
+
                         <router-link class="nav-link" to="/register">
                             Register
                         </router-link>
