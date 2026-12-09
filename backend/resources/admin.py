@@ -13,6 +13,7 @@ def has_role(user, role_name):
     return any(role.name == role_name for role in user.roles)
 
 
+
 def admin_trek_to_dict(trek):
     """Return a trek with all its slots, including past slots."""
     slots = (
@@ -45,10 +46,15 @@ def admin_trek_to_dict(trek):
                 "available": slot.available,
                 "status": slot.status,
                 "staff_id": slot.staff_id,
+                "staff_name": (
+                    f"{slot.staff.first_name} {slot.staff.last_name}".strip()
+                    if slot.staff else None
+                ),
             }
             for slot in slots
         ],
     }
+
 
 
 class AdminSummaryResource(Resource):
