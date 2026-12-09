@@ -36,6 +36,7 @@ app.config["SECRET_KEY"] = os.getenv("SECRET_KEY")
 app.config["SECURITY_PASSWORD_SALT"] = os.getenv("SECURITY_PASSWORD_SALT")
 app.config["SQLALCHEMY_DATABASE_URI"] = "sqlite:///" + os.path.join(BASE_DIR, "trekmate.db")
 app.config["SECURITY_CSRF_IGNORE_UNAUTH_ENDPOINTS"] = True
+app.config["SECURITY_TOKEN_AUTHENTICATION_HEADER"] = "Authentication-Token"
 
 # 2. Initialise SQLAlchemy
 db.init_app(app)
