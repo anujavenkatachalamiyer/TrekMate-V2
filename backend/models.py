@@ -265,18 +265,15 @@ class Slot(db.Model):
 
     @property
     def available(self):
-        booked_participants = (
-            db.session.query(
-                func.coalesce(func.sum(Booking.participants), 0)
-            )
+        booked = (
+            db.session.query(func.coalesce(func.sum(Booking.participants), 0))
             .filter(
                 Booking.slot_id == self.id,
-                Booking.status == "Booked",
+                Booking.status.in_(["Booked", "Completed"])
             )
             .scalar()
         )
-
-        return self.capacity - booked_participants
+        return self.capacity - booked
 
 class Booking(db.Model):
     __tablename__ = "bookings"

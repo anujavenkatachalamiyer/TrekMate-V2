@@ -15,7 +15,7 @@ from resources.treks import (
     TrekDetailResource,
 )
 
-from resources.auth import RegisterResource, MeResource, AdminPingResource, StaffPingResource
+from resources.auth import RegisterResource, MeResource
 
 from resources.bookings import BookingListResource, BookingCancelResource
 
@@ -28,7 +28,13 @@ from resources.admin import (
     AdminUserListResource,
     AdminUserToggleActiveResource,
     AdminUserBlacklistResource,
-    AdminBookingListResource,
+    AdminBookingListResource
+)
+
+from resources.staff import (
+    StaffSlotListResource,
+    StaffSlotResource,
+    StaffSlotParticipantsResource,
 )
 
 load_dotenv()
@@ -65,8 +71,6 @@ api.add_resource(TrekListResource, "/treks")
 api.add_resource(TrekDetailResource, "/treks/<int:trek_id>")
 api.add_resource(RegisterResource, "/register")
 api.add_resource(MeResource, "/me")
-api.add_resource(AdminPingResource, "/admin/ping")
-api.add_resource(StaffPingResource, "/staff/ping")
 api.add_resource(BookingListResource, "/bookings")
 api.add_resource(BookingCancelResource, "/bookings/<int:booking_id>/cancel")
 api.add_resource(AdminSummaryResource, "/admin/summary")
@@ -78,6 +82,12 @@ api.add_resource(AdminUserListResource, "/admin/users")
 api.add_resource(AdminUserToggleActiveResource, "/admin/users/<int:user_id>/toggle-active")
 api.add_resource(AdminUserBlacklistResource, "/admin/users/<int:user_id>/blacklist")
 api.add_resource(AdminBookingListResource, "/admin/bookings")
+api.add_resource(StaffSlotListResource, "/staff/slots")
+api.add_resource(StaffSlotResource, "/staff/slots/<int:slot_id>")
+api.add_resource(
+    StaffSlotParticipantsResource,
+    "/staff/slots/<int:slot_id>/participants"
+)
 
 # route to index.html
 @app.route("/")
