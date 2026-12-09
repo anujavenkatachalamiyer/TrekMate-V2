@@ -17,6 +17,7 @@ from resources.treks import (
 
 from resources.auth import RegisterResource, MeResource, AdminPingResource, StaffPingResource
 
+from resources.bookings import BookingListResource, BookingCancelResource
 load_dotenv()
 
 BASE_DIR = os.path.abspath(os.path.dirname(__file__))
@@ -51,6 +52,8 @@ api.add_resource(RegisterResource, "/register")
 api.add_resource(MeResource, "/me")
 api.add_resource(AdminPingResource, "/admin/ping")
 api.add_resource(StaffPingResource, "/staff/ping")
+api.add_resource(BookingListResource, "/bookings")
+api.add_resource(BookingCancelResource, "/bookings/<int:booking_id>/cancel")
 
 # route to index.html
 @app.route("/")
