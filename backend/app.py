@@ -18,6 +18,19 @@ from resources.treks import (
 from resources.auth import RegisterResource, MeResource, AdminPingResource, StaffPingResource
 
 from resources.bookings import BookingListResource, BookingCancelResource
+
+from resources.admin import (
+    AdminSummaryResource,
+    AdminTrekListResource,
+    AdminSlotCreateResource,
+    AdminSlotStaffResource,
+    AdminStaffResource,
+    AdminUserListResource,
+    AdminUserToggleActiveResource,
+    AdminUserBlacklistResource,
+    AdminBookingListResource,
+)
+
 load_dotenv()
 
 BASE_DIR = os.path.abspath(os.path.dirname(__file__))
@@ -44,6 +57,7 @@ db.init_app(app)
 # 3. Initialise Flask-Security
 datastore = SQLAlchemyUserDatastore(db, User, Role)
 security = Security(app, datastore)
+app.extensions["trekmate_datastore"] = datastore
 
 # Add API
 api = Api(app, prefix="/api")
@@ -55,6 +69,15 @@ api.add_resource(AdminPingResource, "/admin/ping")
 api.add_resource(StaffPingResource, "/staff/ping")
 api.add_resource(BookingListResource, "/bookings")
 api.add_resource(BookingCancelResource, "/bookings/<int:booking_id>/cancel")
+api.add_resource(AdminSummaryResource, "/admin/summary")
+api.add_resource(AdminTrekListResource, "/admin/treks")
+api.add_resource(AdminSlotCreateResource, "/admin/treks/<int:trek_id>/slots")
+api.add_resource(AdminSlotStaffResource, "/admin/slots/<int:slot_id>/staff")
+api.add_resource(AdminStaffResource, "/admin/staff")
+api.add_resource(AdminUserListResource, "/admin/users")
+api.add_resource(AdminUserToggleActiveResource, "/admin/users/<int:user_id>/toggle-active")
+api.add_resource(AdminUserBlacklistResource, "/admin/users/<int:user_id>/blacklist")
+api.add_resource(AdminBookingListResource, "/admin/bookings")
 
 # route to index.html
 @app.route("/")
