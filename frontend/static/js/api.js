@@ -1,28 +1,48 @@
-async login() {
-    this.loading = true;
-    this.error = null;
 
-    // Remove previous session before calling /login.
-    localStorage.removeItem("token");
-    localStorage.removeItem("role");
-    localStorage.removeItem("userName");
+export async function apiRequest(url, options = {}) {
+    const token = localStorage.getItem("token");
+
+    const headers = {
+        "Accept": "application/json",
+        ...options.headers
+    };
+
+    let body = options.body;
+
+    if (body !== undefined && typeof body !== "string") {
+        body = JSON.stringify(body);
+    }
+
+    if (body !== undefined) {
+        headers["Content-Type"] = "application/json";
+    }
+
+    if (token) {
+        headers["Authentication-Token"] = token;
+    }
+
+    const response = await fetch(url, {
+        ...options,
+        headers,
+        body
+    });
+
+    let data;
 
     try {
-        const loginData = await apiRequest(
-            "/login?include_auth_token",
-            {
-                method: "POST",
-                body: {
-                    email: this.email,
-                    password: this.password
-                }
-            }
-        );
-
-        // Continue with token extraction, /api/me and role redirect...
-    } catch (error) {
-        this.error = error.message;
-    } finally {
-        this.loading = false;
+        data = await response.json();
+    } catch {
+        data = {};
     }
+
+    if (!response.ok) {
+        const message =
+            data.message ||
+            data.response?.errors?.[0] ||
+            "Something went wrong. Please try again.";
+
+        throw new Error(message);
+    }
+
+    return data;
 }
