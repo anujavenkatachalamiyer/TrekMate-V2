@@ -6,6 +6,7 @@ from flask_restful import Resource
 from models import Trek, Slot
 
 
+
 def trek_to_dict(trek):
     """Convert a trek and its future slots into JSON-ready data."""
 
@@ -19,6 +20,36 @@ def trek_to_dict(trek):
         .all()
     )
 
+    slots = []
+
+    for slot in future_slots:
+        actual_available = slot.available
+
+        # A fully booked Open slot is displayed as Closed.
+        # Manually Closed, Ongoing and Completed slots remain unchanged.
+        display_status = slot.status
+        display_available = 0
+
+        if slot.status == "Open" and actual_available > 0:
+            display_status = "Open"
+            display_available = actual_available
+        elif slot.status == "Open":
+            display_status = "Closed"
+
+        slots.append({
+            "id": slot.id,
+            "batch_name": slot.batch_name,
+            "start_date": slot.start_date.isoformat(),
+            "end_date": (
+                slot.end_date.isoformat()
+                if slot.end_date else None
+            ),
+            "capacity": slot.capacity,
+            "available": display_available,
+            "status": display_status,
+            "staff_id": slot.staff_id,
+        })
+
     return {
         "id": trek.id,
         "name": trek.trek_name,
@@ -29,22 +60,7 @@ def trek_to_dict(trek):
         "itinerary": trek.itinerary,
         "image": trek.image,
         "status": trek.status,
-        "slots": [
-            {
-                "id": slot.id,
-                "batch_name": slot.batch_name,
-                "start_date": slot.start_date.isoformat(),
-                "end_date": (
-                    slot.end_date.isoformat()
-                    if slot.end_date else None
-                ),
-                "capacity": slot.capacity,
-                "available": slot.available,
-                "status": slot.status,
-                "staff_id": slot.staff_id,
-            }
-            for slot in future_slots
-        ],
+        "slots": slots,
     }
 
 
