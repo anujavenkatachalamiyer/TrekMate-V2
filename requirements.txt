@@ -1,7 +1,17 @@
+# Web framework: handles HTTP requests, routing, and serves index.html + static files
 flask==3.1.2
+
+# ORM: defines tables as Python classes (models.py) and talks to the SQLite database
 flask-sqlalchemy==3.1.1
+
+# Authentication and roles: token login, password hashing, @auth_required / @roles_required
 flask-security-too==5.9.1
+
+# Password hashing algorithm (Argon2) that Flask-Security uses to hash passwords
 argon2-cffi==25.1.0
+
+# Loads SECRET_KEY and SECURITY_PASSWORD_SALT from the .env file into environment variables
 python-dotenv==1.2.1
+
+# REST API: Resource classes (get/post/put) registered under the /api prefix
 flask-restful==0.3.10
-python-dotenv
